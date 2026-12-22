@@ -4,180 +4,186 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StudyAI</title>
+<title>StudyAI 2.0</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #10131b;
-  color: white;
-  display: flex;
-  height: 100vh;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#111318;color:#fff;
+ font-family:Arial,sans-serif;display:flex;height:100vh;
 }
-.sidebar {
-  width: 250px;
-  background: #171b26;
-  padding: 22px;
+.sidebar{
+ width:260px;background:#191c24;padding:20px;
+ display:flex;flex-direction:column;gap:15px;
 }
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #70a5ff;
+.logo{font-size:25px;font-weight:bold;color:#70a5ff}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px}
+.newchat{background:#29364c;color:white;text-align:left}
+.history{flex:1;overflow:auto}
+.chat-item{
+ background:#252a35;color:white;width:100%;
+ margin-bottom:8px;text-align:left;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
 }
-.newchat {
-  margin-top: 35px;
-  width: 100%;
-  padding: 13px;
-  background: #283449;
-  border: 0;
-  color: white;
-  border-radius: 9px;
-  cursor: pointer;
+.chat-item.active{background:#34445f}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:20px;border-bottom:1px solid #292e3a}
+#messages{
+ flex:1;overflow:auto;padding:25px;
+ width:100%;max-width:850px;margin:auto;
 }
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.message{
+ padding:15px;margin-bottom:15px;
+ border-radius:12px;line-height:1.6;
+ white-space:pre-wrap;
 }
-header {
-  padding: 20px;
-  border-bottom: 1px solid #292e3a;
-  font-size: 18px;
+.user{background:#263b5c}
+.bot{background:#202633}
+.composer{
+ display:flex;gap:10px;padding:20px;
+ width:100%;max-width:850px;margin:auto;
 }
-#messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 25px;
-  max-width: 850px;
-  width: 100%;
-  margin: auto;
+input{
+ flex:1;min-width:0;padding:16px;
+ background:#202633;border:1px solid #394355;
+ border-radius:10px;color:white;
 }
-.message {
-  padding: 16px;
-  margin-bottom: 15px;
-  border-radius: 12px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-}
-.user { background: #263b5c; }
-.bot { background: #202633; }
-.composer {
-  display: flex;
-  gap: 10px;
-  padding: 20px;
-  max-width: 850px;
-  width: 100%;
-  margin: auto;
-}
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid #394355;
-  background: #202633;
-  color: white;
-  border-radius: 10px;
-}
-button.send {
-  padding: 0 22px;
-  border: 0;
-  border-radius: 10px;
-  background: #3478ed;
-  color: white;
-  cursor: pointer;
-}
-@media(max-width:600px) {
-  .sidebar { display:none; }
+.send{background:#3478ed;color:white}
+.welcome{text-align:center;padding:35px 10px}
+.welcome h1{color:#70a5ff}
+@media(max-width:600px){
+ .sidebar{width:75px;padding:10px}
+ .logo{font-size:14px}
+ .newchat{font-size:11px;padding:8px}
+ .chat-item{font-size:0;padding:10px}
+ .chat-item:before{content:"💬";font-size:17px}
 }
 </style>
 </head>
 <body>
+
 <aside class="sidebar">
-  <div class="logo">📚 StudyAI</div>
-  <button class="newchat" onclick="newChat()">+ New chat</button>
+ <div class="logo">📚 StudyAI</div>
+ <button class="newchat" onclick="newChat()">＋ New chat</button>
+ <div class="history" id="history"></div>
+ <small>StudyAI 2.0 · Open Source</small>
 </aside>
 
 <main>
-<header>StudyAI <span style="color:#70a5ff">●</span></header>
-
-<div id="messages">
-  <div class="message bot">
-    Hallo! Welkom bij StudyAI.
-
-    Ik ben jouw studieassistent. Binnenkort kun je hier AI-vragen stellen!
+ <header>StudyAI <span style="color:#70a5ff">●</span></header>
+ <div id="messages">
+  <div class="welcome">
+   <h1>Welcome to StudyAI!</h1>
+   <p>Your personal study assistant.</p>
+   <p>What would you like to learn today?</p>
   </div>
-</div>
-
-<div class="composer">
-  <input id="prompt" placeholder="Stel je vraag..." />
-  <button class="send" onclick="sendMessage()">Verstuur</button>
-</div>
+ </div>
+ <div class="composer">
+  <input id="prompt" placeholder="Ask StudyAI anything...">
+  <button class="send" onclick="sendMessage()">Send</button>
+ </div>
 </main>
 
 <script>
-const messages = document.getElementById("messages");
-const promptInput = document.getElementById("prompt");
+const messages=document.getElementById("messages");
+const historyBox=document.getElementById("history");
+const promptInput=document.getElementById("prompt");
 
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
+let chats=JSON.parse(localStorage.getItem("studyai_chats")||"[]");
+let active=-1;
+
+function save(){
+ localStorage.setItem("studyai_chats",JSON.stringify(chats));
+ renderHistory();
 }
 
-function getAnswer(question) {
-  const q = question.toLowerCase();
-
-  if (q.includes("hallo") || q.includes("hoi")) {
-    return "Hallo! Welkom bij StudyAI! Waarmee kan ik je helpen?";
-  }
-
-  if (q.includes("wiskunde") || q.includes("rekenen")) {
-    return "Natuurlijk! Bij wiskunde kan ik je helpen met sommen, breuken, procenten en vergelijkingen. Welke opdracht wil je behandelen?";
-  }
-
-  if (q.includes("engels")) {
-    return "Let's practice English! I can help you with grammar, vocabulary and sentences.";
-  }
-
-  if (q.includes("geschiedenis")) {
-    return "Geschiedenis wordt makkelijker als je gebeurtenissen stap voor stap begrijpt. Welk onderwerp wil je leren?";
-  }
-
-  if (q.includes("natuurkunde")) {
-    return "Ik kan je helpen met natuurkunde, bijvoorbeeld kracht, energie, snelheid en elektriciteit.";
-  }
-
-  if (q.includes("bedankt")) {
-    return "Graag gedaan! Veel succes met leren!";
-  }
-
-  return "Interessante vraag! Ik ben de gratis StudyAI-demo. Mijn echte AI-functionaliteit wordt nog ontwikkeld. Probeer eens een vraag over wiskunde, Engels of geschiedenis!";
+function renderHistory(){
+ historyBox.innerHTML="";
+ chats.forEach((chat,i)=>{
+  const b=document.createElement("button");
+  b.className="chat-item"+(i===active?" active":"");
+  b.textContent=chat.title;
+  b.onclick=()=>openChat(i);
+  historyBox.appendChild(b);
+ });
 }
 
-function sendMessage() {
-  const text = promptInput.value.trim();
-  if (!text) return;
-
-  addMessage(text, "user");
-  promptInput.value = "";
-
-  setTimeout(() => {
-    addMessage(getAnswer(text), "bot");
-  }, 400);
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
 }
 
-function newChat() {
-  messages.innerHTML = "";
-  addMessage("Nieuwe chat gestart! Waarmee kan ik je helpen?", "bot");
+function openChat(i){
+ active=i;
+ messages.innerHTML="";
+ chats[i].items.forEach(m=>addMessage(m.text,m.type));
+ renderHistory();
 }
 
-promptInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
+function newChat(){
+ active=-1;
+ messages.innerHTML="";
+ const welcome=document.createElement("div");
+ welcome.className="welcome";
+ welcome.innerHTML="<h1>Welcome to StudyAI!</h1><p>What would you like to learn today?</p>";
+ messages.appendChild(welcome);
+ renderHistory();
+}
+
+function getAnswer(q){
+ const text=q.toLowerCase();
+
+ if(text.includes("hallo")||text.includes("hoi"))
+ return "Hallo! Welkom bij StudyAI. Waarmee kan ik je helpen?";
+
+ if(text.includes("wiskunde")||text.includes("rekenen"))
+ return "Ik help je graag met wiskunde! Stuur je som en we bekijken hem stap voor stap.";
+
+ if(text.includes("engels"))
+ return "Let's practice English! I can help with grammar and vocabulary.";
+
+ if(text.includes("geschiedenis"))
+ return "Welk onderwerp uit de geschiedenis wil je leren?";
+
+ if(text.includes("natuurkunde"))
+ return "Ik help je met natuurkunde! Welk onderwerp vind je lastig?";
+
+ if(text.includes("bedankt"))
+ return "Graag gedaan! Veel succes met leren!";
+
+ return "Bedankt voor je vraag! Ik ben momenteel de StudyAI-demo. Mijn echte AI-functionaliteit wordt nog ontwikkeld.";
+}
+
+function sendMessage(){
+ const q=promptInput.value.trim();
+ if(!q)return;
+
+ if(active===-1){
+  chats.unshift({title:q.slice(0,30),items:[]});
+  active=0;
+ }
+
+ const chat=chats[active];
+ chat.items.push({text:q,type:"user"});
+ addMessage(q,"user");
+ promptInput.value="";
+ save();
+
+ setTimeout(()=>{
+  const answer=getAnswer(q);
+  chat.items.push({text:answer,type:"bot"});
+  if(active===chats.indexOf(chat))addMessage(answer,"bot");
+  save();
+ },400);
+}
+
+promptInput.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
 });
+
+renderHistory();
 </script>
 </body>
 </html>
