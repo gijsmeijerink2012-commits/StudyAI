@@ -2,45 +2,153 @@
 <!DOCTYPE html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyAI - Your AI Study Assistant</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      text-align: center;
-      padding: 60px 20px;
-    }
-    .container {
-      max-width: 650px;
-      margin: auto;
-      background: #1e293b;
-      padding: 35px;
-      border-radius: 18px;
-    }
-    h1 { color: #60a5fa; }
-    p { color: #cbd5e1; }
-    button {
-      background: #2563eb;
-      color: white;
-      border: 0;
-      padding: 13px 22px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyAI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #10131b;
+  color: white;
+  display: flex;
+  height: 100vh;
+}
+.sidebar {
+  width: 250px;
+  background: #171b26;
+  padding: 22px;
+}
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #70a5ff;
+}
+.newchat {
+  margin-top: 35px;
+  width: 100%;
+  padding: 13px;
+  background: #283449;
+  border: 0;
+  color: white;
+  border-radius: 9px;
+  cursor: pointer;
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+header {
+  padding: 20px;
+  border-bottom: 1px solid #292e3a;
+  font-size: 18px;
+}
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px;
+  max-width: 850px;
+  width: 100%;
+  margin: auto;
+}
+.message {
+  padding: 16px;
+  margin-bottom: 15px;
+  border-radius: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.user { background: #263b5c; }
+.bot { background: #202633; }
+.composer {
+  display: flex;
+  gap: 10px;
+  padding: 20px;
+  max-width: 850px;
+  width: 100%;
+  margin: auto;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #394355;
+  background: #202633;
+  color: white;
+  border-radius: 10px;
+}
+button.send {
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #3478ed;
+  color: white;
+  cursor: pointer;
+}
+@media(max-width:600px) {
+  .sidebar { display:none; }
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>📚 StudyAI</h1>
-    <p>Your personal AI homework assistant.</p>
-    <h2>Learn smarter, not harder.</h2>
-    <p>We are building an open-source AI assistant for students.</p>
-    <button onclick="alert('StudyAI is coming soon!')">
-      Get started
-    </button>
+<aside class="sidebar">
+  <div class="logo">📚 StudyAI</div>
+  <button class="newchat" onclick="newChat()">+ New chat</button>
+</aside>
+
+<main>
+<header>StudyAI <span style="color:#70a5ff">●</span></header>
+
+<div id="messages">
+  <div class="message bot">
+    Hallo! Welkom bij StudyAI.
+
+    Ik ben jouw studieassistent. Binnenkort kun je hier AI-vragen stellen!
   </div>
+</div>
+
+<div class="composer">
+  <input id="prompt" placeholder="Stel je vraag..." />
+  <button class="send" onclick="sendMessage()">Verstuur</button>
+</div>
+</main>
+
+<script>
+const messages = document.getElementById("messages");
+const promptInput = document.getElementById("prompt");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage() {
+  const text = promptInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  promptInput.value = "";
+
+  addMessage(
+    "Bedankt voor je vraag! De AI-koppeling wordt nog gebouwd. Kom binnenkort terug!",
+    "bot"
+  );
+}
+
+function newChat() {
+  messages.innerHTML = "";
+  addMessage("Nieuwe chat gestart! Waarmee kan ik je helpen?", "bot");
+}
+
+promptInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
 </body>
 </html>
