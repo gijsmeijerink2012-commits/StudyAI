@@ -117,6 +117,7 @@ button.send {
 </main>
 
 <script>
+
 const messages = document.getElementById("messages");
 const promptInput = document.getElementById("prompt");
 
@@ -128,6 +129,36 @@ function addMessage(text, type) {
   messages.scrollTop = messages.scrollHeight;
 }
 
+function getAnswer(question) {
+  const q = question.toLowerCase();
+
+  if (q.includes("hallo") || q.includes("hoi")) {
+    return "Hallo! Welkom bij StudyAI! Waarmee kan ik je helpen?";
+  }
+
+  if (q.includes("wiskunde") || q.includes("rekenen")) {
+    return "Natuurlijk! Bij wiskunde kan ik je helpen met sommen, breuken, procenten en vergelijkingen. Welke opdracht wil je behandelen?";
+  }
+
+  if (q.includes("engels")) {
+    return "Let's practice English! I can help you with grammar, vocabulary and sentences.";
+  }
+
+  if (q.includes("geschiedenis")) {
+    return "Geschiedenis wordt makkelijker als je gebeurtenissen stap voor stap begrijpt. Welk onderwerp wil je leren?";
+  }
+
+  if (q.includes("natuurkunde")) {
+    return "Ik kan je helpen met natuurkunde, bijvoorbeeld kracht, energie, snelheid en elektriciteit.";
+  }
+
+  if (q.includes("bedankt")) {
+    return "Graag gedaan! Veel succes met leren!";
+  }
+
+  return "Interessante vraag! Ik ben de gratis StudyAI-demo. Mijn echte AI-functionaliteit wordt nog ontwikkeld. Probeer eens een vraag over wiskunde, Engels of geschiedenis!";
+}
+
 function sendMessage() {
   const text = promptInput.value.trim();
   if (!text) return;
@@ -135,10 +166,9 @@ function sendMessage() {
   addMessage(text, "user");
   promptInput.value = "";
 
-  addMessage(
-    "Bedankt voor je vraag! De AI-koppeling wordt nog gebouwd. Kom binnenkort terug!",
-    "bot"
-  );
+  setTimeout(() => {
+    addMessage(getAnswer(text), "bot");
+  }, 400);
 }
 
 function newChat() {
